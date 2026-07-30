@@ -646,7 +646,7 @@ body::before {
     </div>
     <div class="modal-body" id="modalBody"></div>
     <div class="modal-footer">
-      <button class="btn-contact" id="btnContact">📱 复制联系方式</button>
+      <button class="btn-contact" id="btnContact">📱 复制编号</button>
       <button class="btn-close-modal" id="btnCloseModal">关闭</button>
     </div>
   </div>
@@ -713,7 +713,7 @@ function applyFilters() {
 
     // 搜索：匹配编号、武将名(highlights)、描述
     if (search) {
-      var haystack = (a.id + ' ' + a.highlights + ' ' + a.desc + ' ' + a.account).toLowerCase();
+      var haystack = (a.id + ' ' + a.highlights + ' ' + a.desc).toLowerCase();
       if (haystack.indexOf(search) === -1) continue;
     }
 
@@ -936,10 +936,6 @@ function openDetail(id) {
 
   // 基础信息区
   rows += '<div class="modal-section-title">📋 基础信息</div>';
-
-  if (a.account) {
-    rows += '<div class="info-row"><span class="label">账号</span><span class="value">' + a.account + '</span></div>';
-  }
   if (a.server) {
     rows += '<div class="info-row"><span class="label">区服</span><span class="value">' + a.server + '</span></div>';
   }
@@ -975,15 +971,11 @@ function openDetail(id) {
     rows += '<div class="info-row"><span class="label">描述</span><span class="value" style="font-weight:400;font-size:13px;">' + a.desc + '</span></div>';
   }
 
-  // 联系信息
-  rows += '<div class="modal-section-title">📞 联系</div>';
-  rows += '<div class="info-row"><span class="label">联系方式</span><span class="value">' + (a.contact || a.account || '暂无') + '</span></div>';
 
   document.getElementById('modalBody').innerHTML = rows;
 
   document.getElementById('btnContact').onclick = function() {
-    var contactText = a.contact || a.account || '';
-    copyToClipboard(contactText);
+    copyToClipboard(a.id);
   };
 
   document.getElementById('modalOverlay').style.display = 'flex';
