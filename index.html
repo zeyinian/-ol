@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三国杀账号商城</title>
+<style>
+/* ========== Reset & Base ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0d0d0d;
+  --bg-card: rgba(25, 25, 25, 0.85);
+  --border: rgba(255, 255, 255, 0.08);
+  --gold: #d4a853;
+  --gold-dim: #8b6914;
+  --red: #c0392b;
+  --red-bright: #e74c3c;
+  --green: #27ae60;
+  --orange: #e67e22;
+  --text: #e0d6c2;
+  --text-dim: #8a8578;
+  --text-bright: #f5f0e8;
+  --radius: 12px;
+  --transition: 0.2s ease;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(212,168,83,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(192,57,43,0.04) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ========== Header ========== */
+.header {
+  text-align: center;
+  padding: 40px 0 30px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 28px;
+}
+
+.header-icon { font-size: 48px; margin-bottom: 8px; }
+
+.header h1 {
+  font-size: 32px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--gold), #f0d78c, var(--gold-dim));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 4px;
+}
+
+.header .subtitle {
+  color: var(--text-dim);
+  font-size: 14px;
+  margin-top: 6px;
+}
+
+.header .count-badge {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 4px 16px;
+  border-radius: 20px;
+  background: rgba(212,168,83,0.12);
+  border: 1px solid rgba(212,168,83,0.25);
+  color: var(--gold);
+  font-size: 13px;
+}
+
+/* ========== Filter Bar ========== */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 24px;
+  backdrop-filter: blur(10px);
+}
+
+.filter-bar input,
+.filter-bar select,
+.filter-bar button {
+  padding: 9px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.05);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: var(--transition);
+}
+
+.filter-bar input:focus,
+.filter-bar select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212,168,83,0.1);
+}
+
+.filter-bar input {
+  flex: 1 1 200px;
+  min-width: 160px;
+}
+.filter-bar input::placeholder { color: var(--text-dim); }
+
+.filter-bar select {
+  min-width: 110px;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238a8578' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px;
+}
+.filter-bar select option {
+  background: #1a1a1a;
+  color: var(--text);
+}
+
+.filter-bar button {
+  cursor: pointer;
+  font-weight: 600;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+.btn-sort {
+  background: rgba(255,255,255,0.06);
+  border-color: var(--border);
+  color: var(--text);
+}
+.btn-sort:hover { background: rgba(255,255,255,0.12); }
+.btn-sort.active {
+  background: rgba(212,168,83,0.15);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.btn-reset {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text-dim);
+}
+.btn-reset:hover {
+  border-color: var(--red);
+  color: var(--red-bright);
+}
+
+/* ========== Card Grid ========== */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+@media (max-width: 1024px) { .card-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 768px)  { .card-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px)  { .card-grid { grid-template-columns: 1fr; } }
+
+/* ========== Card ========== */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.card:hover::before { opacity: 1; }
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+  border-color: rgba(212,168,83,0.3);
+}
+
+.card.sold-card {
+  opacity: 0.5;
+}
+.card.sold-card:hover {
+  opacity: 0.7;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.card-id {
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+
+.status-badge {
+  font-size: 11px;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+.status-badge.available { background: rgba(39,174,96,0.15); color: var(--green); border: 1px solid rgba(39,174,96,0.3); }
+.status-badge.sold      { background: rgba(138,133,120,0.12); color: var(--text-dim); border: 1px solid rgba(138,133,120,0.2); }
+.status-badge.reserved  { background: rgba(230,126,34,0.15); color: var(--orange); border: 1px solid rgba(230,126,34,0.3); }
+
+.card-type {
+  display: inline-block;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  background: rgba(212,168,83,0.08);
+  color: var(--gold);
+  border: 1px solid rgba(212,168,83,0.2);
+}
+
+.card-highlights {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-bright);
+  margin-bottom: 6px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-stats {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--text-dim);
+  flex-wrap: wrap;
+}
+
+.card-stats .stat-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.04);
+}
+
+.card-stats .val {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.card-stats .val.green { color: var(--green); }
+.card-stats .val.gold  { color: var(--gold); }
+
+.card-guozhan {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+}
+.card-guozhan.full { color: var(--green); }
+
+.card-price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-price {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--gold);
+}
+.card-price .unit { font-size: 13px; font-weight: 400; color: var(--text-dim); }
+.card-price.ask { font-size: 15px; color: var(--text-dim); }
+
+.card-btn {
+  padding: 6px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--gold);
+  background: rgba(212,168,83,0.08);
+  color: var(--gold);
+  font-size: 13px;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+}
+.card:hover .card-btn {
+  background: rgba(212,168,83,0.18);
+}
+
+/* ========== Pagination ========== */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 20px 0 40px;
+}
+
+.pagination button {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.04);
+  color: var(--text-dim);
+  font-size: 14px;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+}
+
+.pagination button:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(212,168,83,0.08);
+}
+
+.pagination button.active {
+  background: rgba(212,168,83,0.2);
+  border-color: var(--gold);
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.pagination button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.pagination .page-info {
+  color: var(--text-dim);
+  font-size: 13px;
+  margin: 0 8px;
+}
+
+/* ========== Empty State ========== */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-dim);
+}
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state p { font-size: 15px; }
+
+/* ========== Modal ========== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.2s ease;
+}
+
+.modal-overlay.closing { animation: fadeOut 0.15s ease forwards; }
+
+@keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+.modal {
+  background: #1a1a1a;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 460px;
+  max-height: 85vh;
+  overflow-y: auto;
+  animation: slideUp 0.25s ease;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+}
+
+.modal-overlay.closing .modal { animation: slideDown 0.15s ease forwards; }
+
+@keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes slideDown { from { transform: translateY(0); opacity: 1; } to { transform: translateY(30px); opacity: 0; } }
+
+.modal-top {
+  background: linear-gradient(135deg, rgba(212,168,83,0.1), rgba(192,57,43,0.08));
+  padding: 24px;
+  text-align: center;
+  position: relative;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px; right: 16px;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.05);
+  color: var(--text-dim);
+  font-size: 18px;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.modal-close:hover { color: var(--text); border-color: var(--red); background: rgba(192,57,43,0.1); }
+
+.modal-top .m-id {
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+
+.modal-top .m-highlights {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-bright);
+  margin-bottom: 4px;
+  line-height: 1.5;
+}
+
+.modal-top .m-type {
+  display: inline-block;
+  font-size: 12px;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: rgba(212,168,83,0.1);
+  color: var(--gold);
+  border: 1px solid rgba(212,168,83,0.2);
+}
+
+.modal-top .m-price-block {
+  margin-top: 10px;
+}
+
+.modal-body {
+  padding: 20px 24px;
+}
+
+.modal-body .info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  font-size: 14px;
+  gap: 12px;
+}
+.info-row .label {
+  color: var(--text-dim);
+  white-space: nowrap;
+  min-width: 60px;
+}
+.info-row .value {
+  color: var(--text);
+  font-weight: 600;
+  text-align: right;
+  word-break: break-all;
+}
+.info-row .value.highlight-value {
+  color: var(--gold);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.modal-body .info-row:last-child { border-bottom: none; }
+
+/* Section divider */
+.modal-section-title {
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+  padding: 10px 0 4px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+.modal-footer {
+  padding: 16px 24px 24px;
+  display: flex;
+  gap: 10px;
+}
+
+.modal-footer button {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+}
+
+.btn-contact {
+  background: linear-gradient(135deg, var(--gold), #c49a3c);
+  border: none;
+  color: #1a1a1a;
+}
+.btn-contact:hover { opacity: 0.9; transform: translateY(-1px); }
+
+.btn-close-modal {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.btn-close-modal:hover { border-color: var(--text-dim); color: var(--text); }
+
+/* ========== Footer ========== */
+.footer {
+  text-align: center;
+  padding: 20px 0 30px;
+  color: var(--text-dim);
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+}
+.footer code {
+  background: rgba(255,255,255,0.06);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+/* ========== Scrollbar ========== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ===== Header ===== -->
+  <header class="header">
+    <div class="header-icon">⚔️</div>
+    <h1>三国杀账号商城</h1>
+    <p class="subtitle">精选优质账号 · 诚信交易 · 售后无忧</p>
+    <div class="count-badge" id="countBadge">加载中...</div>
+  </header>
+
+  <!-- ===== Filter Bar ===== -->
+  <div class="filter-bar" id="filterBar">
+    <input type="text" id="searchInput" placeholder="🔍 搜索编号、武将名、描述...">
+    <select id="typeFilter">
+      <option value="">全部类型</option>
+      <option value="单人号">单人号</option>
+      <option value="双人号">双人号</option>
+    </select>
+    <select id="guozhanFilter">
+      <option value="">全部国战</option>
+      <option value="满">国战满</option>
+      <option value="差1">差1</option>
+      <option value="差2">差2</option>
+      <option value="差3">差3</option>
+      <option value="差4">差4</option>
+      <option value="差5">差5</option>
+      <option value="差6+">差6以上</option>
+    </select>
+    <select id="statusFilter">
+      <option value="">全部状态</option>
+      <option value="available">在售</option>
+      <option value="sold">已售</option>
+      <option value="reserved">预留</option>
+    </select>
+    <button class="btn-sort" id="btnSortChar" data-dir="">📊 武将排序</button>
+    <button class="btn-reset" id="btnReset">重置</button>
+  </div>
+
+  <!-- ===== Card Grid ===== -->
+  <div class="card-grid" id="cardGrid"></div>
+
+  <!-- ===== Empty State ===== -->
+  <div class="empty-state" id="emptyState" style="display:none;">
+    <div class="icon">📭</div>
+    <p>没有找到匹配的账号</p>
+  </div>
+
+  <!-- ===== Pagination ===== -->
+  <div class="pagination" id="pagination"></div>
+
+</div>
+
+<!-- ===== Footer ===== -->
+<footer class="footer">
+  <p>修改账号请编辑 <code>accounts.js</code> · 保存后刷新浏览器即可更新</p>
+  <p>© 2026 三国杀账号商城 · 本站仅展示账号信息，交易请自行协商</p>
+</footer>
+
+<!-- ===== Modal ===== -->
+<div class="modal-overlay" id="modalOverlay" style="display:none;">
+  <div class="modal" id="modal">
+    <div class="modal-top">
+      <button class="modal-close" id="modalClose">✕</button>
+      <div class="m-id" id="mId"></div>
+      <div class="m-highlights" id="mHighlights"></div>
+      <div class="m-type" id="mType"></div>
+      <div class="m-price-block" id="mPriceBlock"></div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-contact" id="btnContact">📱 复制联系方式</button>
+      <button class="btn-close-modal" id="btnCloseModal">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Toast ===== -->
+<div id="toast" style="
+  display:none; position:fixed; bottom:30px; left:50%; transform:translateX(-50%);
+  background:#1a1a1a; border:1px solid var(--border); border-radius:10px;
+  padding:12px 24px; color:var(--text); font-size:14px; z-index:2000;
+  box-shadow:0 8px 30px rgba(0,0,0,0.5); white-space:nowrap;
+"></div>
+
+<!-- ===== 加载账号数据 ===== -->
+<script src="accounts.js"></script>
+
+<script>
+// ==================== APP LOGIC ====================
+var accounts = typeof ACCOUNTS_DATA !== 'undefined' ? ACCOUNTS_DATA : [];
+var filteredAccounts = [];
+var currentPage = 1;
+var PAGE_SIZE = 12;
+var sortDir = null; // 'asc' | 'desc' | null
+var sortField = 'characters';
+
+var STATUS_MAP = {
+  available: { cls: 'available', text: '在售' },
+  sold:      { cls: 'sold',      text: '已售' },
+  reserved:  { cls: 'reserved',  text: '预留' },
+};
+
+// ==================== INIT ====================
+function init() {
+  if (accounts.length === 0) {
+    document.getElementById('cardGrid').innerHTML = '<div class="empty-state"><div class="icon">⚠️</div><p>未加载到账号数据，请检查 accounts.js 文件</p></div>';
+    return;
+  }
+
+  // 绑定事件
+  document.getElementById('searchInput').addEventListener('input', applyFilters);
+  document.getElementById('typeFilter').addEventListener('change', applyFilters);
+  document.getElementById('guozhanFilter').addEventListener('change', applyFilters);
+  document.getElementById('statusFilter').addEventListener('change', applyFilters);
+  document.getElementById('btnSortChar').addEventListener('click', toggleSort);
+  document.getElementById('btnReset').addEventListener('click', resetAll);
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+  document.getElementById('modalOverlay').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeModal(); });
+
+  applyFilters();
+}
+
+// ==================== FILTER & SORT ====================
+function applyFilters() {
+  var search = document.getElementById('searchInput').value.toLowerCase().trim();
+  var type   = document.getElementById('typeFilter').value;
+  var guozhan = document.getElementById('guozhanFilter').value;
+  var status = document.getElementById('statusFilter').value;
+
+  filteredAccounts = [];
+  for (var i = 0; i < accounts.length; i++) {
+    var a = accounts[i];
+
+    // 搜索：匹配编号、武将名(highlights)、描述
+    if (search) {
+      var haystack = (a.id + ' ' + a.highlights + ' ' + a.desc + ' ' + a.account).toLowerCase();
+      if (haystack.indexOf(search) === -1) continue;
+    }
+
+    // 账号类型筛选
+    if (type && a.type !== type) continue;
+
+    // 国战筛选
+    if (guozhan) {
+      if (guozhan === '满' && a.guozhan !== '满') continue;
+      if (guozhan === '差6+' && !(a.guozhan === '差6' || a.guozhan === '差7' || a.guozhan === '差8' || a.guozhan === '差9' || a.guozhan === '差10' || a.guozhan === '差11' || a.guozhan === '差12')) continue;
+      if (guozhan !== '满' && guozhan !== '差6+' && a.guozhan !== guozhan) continue;
+    }
+
+    // 状态筛选
+    if (status && a.status !== status) continue;
+
+    filteredAccounts.push(a);
+  }
+
+  // 排序
+  if (sortDir === 'asc') {
+    filteredAccounts.sort(function(a, b) { return (a[sortField] || 0) - (b[sortField] || 0); });
+  } else if (sortDir === 'desc') {
+    filteredAccounts.sort(function(a, b) { return (b[sortField] || 0) - (a[sortField] || 0); });
+  }
+
+  currentPage = 1;
+  renderAll();
+}
+
+function toggleSort() {
+  var btn = document.getElementById('btnSortChar');
+  sortField = 'characters';
+  if (sortDir === null) {
+    sortDir = 'desc';
+    btn.textContent = '📊 武将 ↓';
+    btn.classList.add('active');
+  } else if (sortDir === 'desc') {
+    sortDir = 'asc';
+    btn.textContent = '📊 武将 ↑';
+    btn.classList.add('active');
+  } else {
+    sortDir = null;
+    btn.textContent = '📊 武将排序';
+    btn.classList.remove('active');
+  }
+  applyFilters();
+}
+
+function resetAll() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('typeFilter').value = '';
+  document.getElementById('guozhanFilter').value = '';
+  document.getElementById('statusFilter').value = '';
+  sortDir = null;
+  var btn = document.getElementById('btnSortChar');
+  btn.textContent = '📊 武将排序';
+  btn.classList.remove('active');
+  applyFilters();
+}
+
+// ==================== RENDER ====================
+function renderAll() {
+  renderCards();
+  renderPagination();
+  updateCount();
+}
+
+function updateCount() {
+  var total = accounts.length;
+  var visible = filteredAccounts.length;
+  var availableCount = 0;
+  for (var i = 0; i < accounts.length; i++) {
+    if (accounts[i].status === 'available') availableCount++;
+  }
+
+  var isFiltered = (visible !== total ||
+    document.getElementById('typeFilter').value !== '' ||
+    document.getElementById('guozhanFilter').value !== '' ||
+    document.getElementById('statusFilter').value !== '' ||
+    document.getElementById('searchInput').value !== '');
+
+  if (isFiltered) {
+    document.getElementById('countBadge').innerHTML = '筛选出 <span>' + visible + '</span> 个（总计 ' + total + ' 个，在售 ' + availableCount + ' 个）';
+  } else {
+    document.getElementById('countBadge').innerHTML = '共 <span>' + availableCount + '</span> 个在售账号（总计 ' + total + ' 个）';
+  }
+}
+
+function renderCards() {
+  var grid = document.getElementById('cardGrid');
+  var empty = document.getElementById('emptyState');
+
+  if (filteredAccounts.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+
+  empty.style.display = 'none';
+  var start = (currentPage - 1) * PAGE_SIZE;
+  var page = filteredAccounts.slice(start, start + PAGE_SIZE);
+
+  var html = '';
+  for (var i = 0; i < page.length; i++) {
+    var a = page[i];
+    var st = STATUS_MAP[a.status];
+    var soldClass = a.status === 'sold' ? ' sold-card' : '';
+
+    // 统计标签
+    var statsHtml = '';
+    if (a.characters > 0) {
+      statsHtml += '<span class="stat-item">👤 <span class="val">' + a.characters + '</span> 武将</span>';
+    }
+    if (a.legends > 0) {
+      statsHtml += '<span class="stat-item">⭐ <span class="val gold">' + a.legends + '</span> 传说</span>';
+    }
+    if (a.yuxi > 0) {
+      statsHtml += '<span class="stat-item">🔮 <span class="val green">' + a.yuxi + '</span> 玉玺</span>';
+    }
+
+    // 国战状态
+    var gzClass = a.guozhan === '满' ? ' full' : '';
+    var gzText = a.guozhan ? '国战' + a.guozhan : '';
+
+    // 价格
+    var priceHtml = '';
+    if (a.price && a.price > 0) {
+      priceHtml = '<div class="card-price">¥' + (a.price.toLocaleString ? a.price.toLocaleString() : a.price) + '<span class="unit"> 元</span></div>';
+    } else {
+      priceHtml = '<div class="card-price ask">💬 询价</div>';
+    }
+
+    html +=
+      '<div class="card' + soldClass + '" onclick="openDetail(\'' + a.id + '\')">' +
+        '<div class="card-header">' +
+          '<span class="card-id">#' + a.id + '</span>' +
+          '<span class="status-badge ' + st.cls + '">' + st.text + '</span>' +
+        '</div>' +
+        (a.type ? '<span class="card-type">' + a.type + '</span>' : '') +
+        '<div class="card-highlights">' + (a.highlights || a.desc || '暂无详情') + '</div>' +
+        '<div class="card-stats">' + statsHtml + '</div>' +
+        (gzText ? '<div class="card-guozhan' + gzClass + '">🌏 ' + gzText + '</div>' : '') +
+        '<div class="card-price-row">' +
+          priceHtml +
+          '<button class="card-btn" onclick="event.stopPropagation(); openDetail(\'' + a.id + '\')">查看详情</button>' +
+        '</div>' +
+      '</div>';
+  }
+  grid.innerHTML = html;
+}
+
+function renderPagination() {
+  var totalPages = Math.ceil(filteredAccounts.length / PAGE_SIZE);
+  var pg = document.getElementById('pagination');
+
+  if (totalPages <= 1) { pg.innerHTML = ''; return; }
+
+  var html = '';
+  html += '<button ' + (currentPage === 1 ? 'disabled' : '') + ' onclick="goPage(' + (currentPage - 1) + ')">◀ 上一页</button>';
+
+  var maxBtns = 7;
+  var startP = Math.max(1, currentPage - Math.floor(maxBtns / 2));
+  var endP   = Math.min(totalPages, startP + maxBtns - 1);
+  if (endP - startP < maxBtns - 1) startP = Math.max(1, endP - maxBtns + 1);
+
+  if (startP > 1) {
+    html += '<button onclick="goPage(1)">1</button>';
+    if (startP > 2) html += '<button disabled>…</button>';
+  }
+
+  for (var i = startP; i <= endP; i++) {
+    html += '<button class="' + (i === currentPage ? 'active' : '') + '" onclick="goPage(' + i + ')">' + i + '</button>';
+  }
+
+  if (endP < totalPages) {
+    if (endP < totalPages - 1) html += '<button disabled>…</button>';
+    html += '<button onclick="goPage(' + totalPages + ')">' + totalPages + '</button>';
+  }
+
+  html += '<button ' + (currentPage === totalPages ? 'disabled' : '') + ' onclick="goPage(' + (currentPage + 1) + ')">下一页 ▶</button>';
+  html += '<span class="page-info">' + currentPage + ' / ' + totalPages + ' 页</span>';
+  pg.innerHTML = html;
+}
+
+function goPage(p) {
+  var totalPages = Math.ceil(filteredAccounts.length / PAGE_SIZE);
+  if (p < 1 || p > totalPages) return;
+  currentPage = p;
+  renderAll();
+  document.getElementById('cardGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ==================== MODAL ====================
+function openDetail(id) {
+  var a = null;
+  for (var i = 0; i < accounts.length; i++) {
+    if (accounts[i].id === id) { a = accounts[i]; break; }
+  }
+  if (!a) return;
+  var st = STATUS_MAP[a.status];
+
+  document.getElementById('mId').textContent = '#' + a.id + ' · ' + st.text;
+  document.getElementById('mHighlights').textContent = a.highlights || '暂无详情';
+  document.getElementById('mType').textContent = a.type || '';
+  if (!a.type) document.getElementById('mType').style.display = 'none';
+  else document.getElementById('mType').style.display = 'inline-block';
+
+  // 价格标题
+  var priceBlock = document.getElementById('mPriceBlock');
+  if (a.price && a.price > 0) {
+    priceBlock.innerHTML = '<span style="font-size:28px;font-weight:800;color:var(--gold);">¥' + (a.price.toLocaleString ? a.price.toLocaleString() : a.price) + '</span><span style="font-size:14px;font-weight:400;color:var(--text-dim);"> 元</span>';
+  } else {
+    priceBlock.innerHTML = '<span style="font-size:15px;color:var(--text-dim);">💬 价格面议</span>';
+  }
+
+  // 详情行
+  var rows = '';
+
+  // 基础信息区
+  rows += '<div class="modal-section-title">📋 基础信息</div>';
+
+  if (a.account) {
+    rows += '<div class="info-row"><span class="label">账号</span><span class="value">' + a.account + '</span></div>';
+  }
+  if (a.server) {
+    rows += '<div class="info-row"><span class="label">区服</span><span class="value">' + a.server + '</span></div>';
+  }
+  if (a.type) {
+    rows += '<div class="info-row"><span class="label">类型</span><span class="value">' + a.type + '</span></div>';
+  }
+
+  // 游戏数据区
+  rows += '<div class="modal-section-title">🎮 游戏数据</div>';
+
+  if (a.characters > 0) {
+    rows += '<div class="info-row"><span class="label">武将</span><span class="value">' + a.characters + ' 个</span></div>';
+  }
+  if (a.legends > 0) {
+    rows += '<div class="info-row"><span class="label">传说</span><span class="value" style="color:var(--gold);">' + a.legends + ' 个</span></div>';
+  }
+  if (a.yuxi > 0) {
+    rows += '<div class="info-row"><span class="label">玉玺</span><span class="value" style="color:var(--green);">' + a.yuxi + ' 个</span></div>';
+  }
+  if (a.guozhan) {
+    var gzColor = a.guozhan === '满' ? 'var(--green)' : 'var(--text)';
+    rows += '<div class="info-row"><span class="label">国战</span><span class="value" style="color:' + gzColor + ';">' + a.guozhan + '</span></div>';
+  }
+
+  // 核心武将
+  if (a.highlights) {
+    rows += '<div class="info-row"><span class="label">核心武将</span><span class="value highlight-value">' + a.highlights + '</span></div>';
+  }
+
+  // 描述/备注
+  if (a.desc) {
+    rows += '<div class="modal-section-title">📝 备注</div>';
+    rows += '<div class="info-row"><span class="label">描述</span><span class="value" style="font-weight:400;font-size:13px;">' + a.desc + '</span></div>';
+  }
+
+  // 联系信息
+  rows += '<div class="modal-section-title">📞 联系</div>';
+  rows += '<div class="info-row"><span class="label">联系方式</span><span class="value">' + (a.contact || a.account || '暂无') + '</span></div>';
+
+  document.getElementById('modalBody').innerHTML = rows;
+
+  document.getElementById('btnContact').onclick = function() {
+    var contactText = a.contact || a.account || '';
+    copyToClipboard(contactText);
+  };
+
+  document.getElementById('modalOverlay').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  var overlay = document.getElementById('modalOverlay');
+  overlay.classList.add('closing');
+  setTimeout(function() {
+    overlay.style.display = 'none';
+    overlay.classList.remove('closing');
+    document.body.style.overflow = '';
+  }, 150);
+}
+
+function copyToClipboard(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() {
+      showToast('✅ 已复制：' + text);
+    });
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('✅ 已复制：' + text);
+  }
+}
+
+function showToast(msg) {
+  var toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.style.display = 'block';
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(function() {
+    toast.style.display = 'none';
+  }, 2000);
+}
+
+// 启动
+init();
+</script>
+
+</body>
+</html>
